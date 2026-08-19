@@ -60,7 +60,7 @@ public class UsuarioService {
        
         usuarioDTO.setId(id);
 
-        usuario = mapper.map(usuarioDTO, Usuario.class);
+        mapper.map(usuarioDTO, usuario);
 
         usuario = usuarioRepository.save(usuario);
 

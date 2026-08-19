@@ -26,14 +26,14 @@ public class Pedido {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    Integer id;
+    private Integer id;
 
     @ManyToOne
     @JoinColumn(name = "id_mesa")
     private Mesa mesa;
 
     @Column(updatable = false)
-    private LocalDateTime hora = LocalDateTime.now();
+    private LocalDateTime hora;
 
     @ManyToOne
     @JoinColumn(name = "id_user")

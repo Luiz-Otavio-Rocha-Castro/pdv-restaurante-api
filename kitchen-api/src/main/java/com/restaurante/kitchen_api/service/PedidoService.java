@@ -1,5 +1,6 @@
 package com.restaurante.kitchen_api.service;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -48,9 +49,11 @@ public class PedidoService {
 
      public PedidoDTO adicionarPedido(PedidoDTO pedidoDTO){
 
+        verificaPagamento(pedidoDTO);
+
         Pedido pedido = mapper.map(pedidoDTO, Pedido.class);
 
-        verificaPagamento(pedidoDTO);
+        pedido.setHora(LocalDateTime.now());
 
         pedido = pedidoRepository.save(pedido);
 
@@ -76,6 +79,16 @@ public class PedidoService {
 
 
     }
+    
+
+     public String deletarPedido(Integer id){
+         Pedido pedido = pedidoRepository.findById(id)
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Pedido nao existente"));
+
+        pedidoRepository.delete(pedido);
+        return "Pedido deletada com sucesso";
+    }
+
 
     private void verificaPagamento(PedidoDTO pedidoDTO){
         if(pedidoDTO.getStatus() == StatusPedido.PAGO){
@@ -84,10 +97,10 @@ public class PedidoService {
             }
             if(pedidoDTO.getPagamento() == FormaDePag.DINHEIRO){
                 if(pedidoDTO.getValorPago() == null){
-                    throw new IllegalArgumentException("Precisa ser informado o valor pago");
-                } 
+                    throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Precisa ser informado o valor pago");
+                }
                 if(pedidoDTO.getValorPago().compareTo(pedidoDTO.getValorTotal()) < 0){
-                    throw new IllegalArgumentException("O valor informado é menor que o valor total do pedio");
+                    throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "O valor informado é menor que o valor total do pedido");
                 }
                 if(pedidoDTO.getValorPago().compareTo(pedidoDTO.getValorTotal()) > 0){
                    pedidoDTO.setTroco(pedidoDTO.getValorPago().subtract(pedidoDTO.getValorTotal()));
