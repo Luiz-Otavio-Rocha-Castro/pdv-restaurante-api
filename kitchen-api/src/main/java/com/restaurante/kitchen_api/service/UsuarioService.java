@@ -77,7 +77,12 @@ public class UsuarioService {
     return usuario.getPerfil().name();
 }
 
-
+    public String deletarUsuario(Integer id) {
+        Usuario usuario = usuarioRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Usuario não existente"));
+        usuarioRepository.delete(usuario);
+        return "Usuario deletado com sucesso";
+    }
 
 
 
