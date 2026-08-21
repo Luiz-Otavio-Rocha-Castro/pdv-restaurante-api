@@ -1,7 +1,9 @@
 package com.restaurante.kitchen_api.controller;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
+import org.modelmapper.ModelMapper;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -14,6 +16,8 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.restaurante.kitchen_api.dto.MesaDTO;
+import com.restaurante.kitchen_api.dto.request.MesaRequest;
+import com.restaurante.kitchen_api.dto.response.MesaResponse;
 import com.restaurante.kitchen_api.service.MesaService;
 
 import lombok.RequiredArgsConstructor;
@@ -24,26 +28,31 @@ import lombok.RequiredArgsConstructor;
 public class MesaController {
 
     private final MesaService mesaService;
+    private final ModelMapper mapper;
 
     @GetMapping
-    public List<MesaDTO> listarTodas() {
-        return mesaService.listarTodas();
+    public List<MesaResponse> listarTodas() {
+        return mesaService.listarTodas().stream()
+                .map(dto -> mapper.map(dto, MesaResponse.class))
+                .collect(Collectors.toList());
     }
 
     @GetMapping("/{id}")
-    public MesaDTO listarMesa(@PathVariable Integer id) {
-        return mesaService.listarMesa(id);
+    public MesaResponse listarMesa(@PathVariable Integer id) {
+        return mapper.map(mesaService.listarMesa(id), MesaResponse.class);
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public MesaDTO adicionarMesa(@RequestBody MesaDTO mesaDTO) {
-        return mesaService.adicionarMesa(mesaDTO);
+    public MesaResponse adicionarMesa(@RequestBody MesaRequest request) {
+        MesaDTO dto = mapper.map(request, MesaDTO.class);
+        return mapper.map(mesaService.adicionarMesa(dto), MesaResponse.class);
     }
 
     @PutMapping("/{id}")
-    public MesaDTO editarMesa(@RequestBody MesaDTO mesaDTO, @PathVariable Integer id) {
-        return mesaService.editarMesa(mesaDTO, id);
+    public MesaResponse editarMesa(@RequestBody MesaRequest request, @PathVariable Integer id) {
+        MesaDTO dto = mapper.map(request, MesaDTO.class);
+        return mapper.map(mesaService.editarMesa(dto, id), MesaResponse.class);
     }
 
     @DeleteMapping("/{id}")

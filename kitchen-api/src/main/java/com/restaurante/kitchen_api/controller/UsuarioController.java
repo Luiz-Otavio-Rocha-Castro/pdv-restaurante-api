@@ -1,7 +1,9 @@
 package com.restaurante.kitchen_api.controller;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
+import org.modelmapper.ModelMapper;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -14,6 +16,8 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.restaurante.kitchen_api.dto.UsuarioDTO;
+import com.restaurante.kitchen_api.dto.request.UsuarioRequest;
+import com.restaurante.kitchen_api.dto.response.UsuarioResponse;
 import com.restaurante.kitchen_api.service.UsuarioService;
 
 import lombok.RequiredArgsConstructor;
@@ -24,26 +28,31 @@ import lombok.RequiredArgsConstructor;
 public class UsuarioController {
 
     private final UsuarioService usuarioService;
+    private final ModelMapper mapper;
 
     @GetMapping
-    public List<UsuarioDTO> listarTodos() {
-        return usuarioService.listarTodos();
+    public List<UsuarioResponse> listarTodos() {
+        return usuarioService.listarTodos().stream()
+                .map(dto -> mapper.map(dto, UsuarioResponse.class))
+                .collect(Collectors.toList());
     }
 
     @GetMapping("/{id}")
-    public UsuarioDTO listarUsuario(@PathVariable Integer id) {
-        return usuarioService.listarUsuario(id);
+    public UsuarioResponse listarUsuario(@PathVariable Integer id) {
+        return mapper.map(usuarioService.listarUsuario(id), UsuarioResponse.class);
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public UsuarioDTO adicionarUsuario(@RequestBody UsuarioDTO usuarioDTO) {
-        return usuarioService.adicionarUsuario(usuarioDTO);
+    public UsuarioResponse adicionarUsuario(@RequestBody UsuarioRequest request) {
+        UsuarioDTO dto = mapper.map(request, UsuarioDTO.class);
+        return mapper.map(usuarioService.adicionarUsuario(dto), UsuarioResponse.class);
     }
 
     @PutMapping("/{id}")
-    public UsuarioDTO editarUsuario(@RequestBody UsuarioDTO usuarioDTO, @PathVariable Integer id) {
-        return usuarioService.editarUsuario(usuarioDTO, id);
+    public UsuarioResponse editarUsuario(@RequestBody UsuarioRequest request, @PathVariable Integer id) {
+        UsuarioDTO dto = mapper.map(request, UsuarioDTO.class);
+        return mapper.map(usuarioService.editarUsuario(dto, id), UsuarioResponse.class);
     }
 
     @DeleteMapping("/{id}")

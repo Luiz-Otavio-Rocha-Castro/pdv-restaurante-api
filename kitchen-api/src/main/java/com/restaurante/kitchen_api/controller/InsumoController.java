@@ -1,7 +1,9 @@
 package com.restaurante.kitchen_api.controller;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
+import org.modelmapper.ModelMapper;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -14,6 +16,8 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.restaurante.kitchen_api.dto.InsumoDTO;
+import com.restaurante.kitchen_api.dto.request.InsumoRequest;
+import com.restaurante.kitchen_api.dto.response.InsumoResponse;
 import com.restaurante.kitchen_api.service.InsumoService;
 
 import lombok.RequiredArgsConstructor;
@@ -24,26 +28,31 @@ import lombok.RequiredArgsConstructor;
 public class InsumoController {
 
     private final InsumoService insumoService;
+    private final ModelMapper mapper;
 
     @GetMapping
-    public List<InsumoDTO> listarTodos() {
-        return insumoService.listarTodos();
+    public List<InsumoResponse> listarTodos() {
+        return insumoService.listarTodos().stream()
+                .map(dto -> mapper.map(dto, InsumoResponse.class))
+                .collect(Collectors.toList());
     }
 
     @GetMapping("/{id}")
-    public InsumoDTO listarInsumo(@PathVariable Integer id) {
-        return insumoService.listarInsumo(id);
+    public InsumoResponse listarInsumo(@PathVariable Integer id) {
+        return mapper.map(insumoService.listarInsumo(id), InsumoResponse.class);
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public InsumoDTO adicionarInsumo(@RequestBody InsumoDTO insumoDTO) {
-        return insumoService.adicionarInsumo(insumoDTO);
+    public InsumoResponse adicionarInsumo(@RequestBody InsumoRequest request) {
+        InsumoDTO dto = mapper.map(request, InsumoDTO.class);
+        return mapper.map(insumoService.adicionarInsumo(dto), InsumoResponse.class);
     }
 
     @PutMapping("/{id}")
-    public InsumoDTO editarInsumo(@RequestBody InsumoDTO insumoDTO, @PathVariable Integer id) {
-        return insumoService.editarInsumo(insumoDTO, id);
+    public InsumoResponse editarInsumo(@RequestBody InsumoRequest request, @PathVariable Integer id) {
+        InsumoDTO dto = mapper.map(request, InsumoDTO.class);
+        return mapper.map(insumoService.editarInsumo(dto, id), InsumoResponse.class);
     }
 
     @DeleteMapping("/{id}")

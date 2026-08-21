@@ -1,7 +1,9 @@
 package com.restaurante.kitchen_api.controller;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
+import org.modelmapper.ModelMapper;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -15,6 +17,8 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.restaurante.kitchen_api.dto.ItemPedidoDTO;
+import com.restaurante.kitchen_api.dto.request.ItemPedidoRequest;
+import com.restaurante.kitchen_api.dto.response.ItemPedidoResponse;
 import com.restaurante.kitchen_api.model.StatusItemPedido;
 import com.restaurante.kitchen_api.service.ItemPedidoService;
 
@@ -26,36 +30,45 @@ import lombok.RequiredArgsConstructor;
 public class ItemPedidoController {
 
     private final ItemPedidoService itemPedidoService;
+    private final ModelMapper mapper;
 
     @GetMapping
-    public List<ItemPedidoDTO> listarTodos() {
-        return itemPedidoService.listarTodos();
+    public List<ItemPedidoResponse> listarTodos() {
+        return itemPedidoService.listarTodos().stream()
+                .map(dto -> mapper.map(dto, ItemPedidoResponse.class))
+                .collect(Collectors.toList());
     }
 
     @GetMapping("/{id}")
-    public ItemPedidoDTO listarItemPedido(@PathVariable Integer id) {
-        return itemPedidoService.listarItemPedido(id);
+    public ItemPedidoResponse listarItemPedido(@PathVariable Integer id) {
+        return mapper.map(itemPedidoService.listarItemPedido(id), ItemPedidoResponse.class);
     }
 
     @GetMapping("/pedido/{idPedido}")
-    public List<ItemPedidoDTO> listarPorPedido(@PathVariable Integer idPedido) {
-        return itemPedidoService.listarPorPedido(idPedido);
+    public List<ItemPedidoResponse> listarPorPedido(@PathVariable Integer idPedido) {
+        return itemPedidoService.listarPorPedido(idPedido).stream()
+                .map(dto -> mapper.map(dto, ItemPedidoResponse.class))
+                .collect(Collectors.toList());
     }
 
     @GetMapping("/status")
-    public List<ItemPedidoDTO> listarPorStatus(@RequestParam StatusItemPedido status) {
-        return itemPedidoService.listarPorStatus(status);
+    public List<ItemPedidoResponse> listarPorStatus(@RequestParam StatusItemPedido status) {
+        return itemPedidoService.listarPorStatus(status).stream()
+                .map(dto -> mapper.map(dto, ItemPedidoResponse.class))
+                .collect(Collectors.toList());
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public ItemPedidoDTO adicionarItemPedido(@RequestBody ItemPedidoDTO itemDTO) {
-        return itemPedidoService.adicionarItemPedido(itemDTO);
+    public ItemPedidoResponse adicionarItemPedido(@RequestBody ItemPedidoRequest request) {
+        ItemPedidoDTO dto = mapper.map(request, ItemPedidoDTO.class);
+        return mapper.map(itemPedidoService.adicionarItemPedido(dto), ItemPedidoResponse.class);
     }
 
     @PutMapping("/{id}")
-    public ItemPedidoDTO editarItemPedido(@RequestBody ItemPedidoDTO itemDTO, @PathVariable Integer id) {
-        return itemPedidoService.editarItemPedido(itemDTO, id);
+    public ItemPedidoResponse editarItemPedido(@RequestBody ItemPedidoRequest request, @PathVariable Integer id) {
+        ItemPedidoDTO dto = mapper.map(request, ItemPedidoDTO.class);
+        return mapper.map(itemPedidoService.editarItemPedido(dto, id), ItemPedidoResponse.class);
     }
 
     @DeleteMapping("/{id}")
