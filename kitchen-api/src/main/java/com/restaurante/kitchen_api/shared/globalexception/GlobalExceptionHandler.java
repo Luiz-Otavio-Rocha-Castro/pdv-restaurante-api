@@ -1,4 +1,4 @@
-package com.restaurante.kitchen_api.shared.globalException;
+package com.restaurante.kitchen_api.shared.globalexception;
 
 import java.time.LocalDateTime;
 
@@ -21,6 +21,7 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(exception.getStatus()).body(erro);
     }
 
+    //Ainda esta aqui por conta da transicao
     @ExceptionHandler(ResponseStatusException.class)
     public ResponseEntity<ErroResposta> handleResponseStatus(ResponseStatusException exception) {
         ErroResposta erro = new ErroResposta(

@@ -1,0 +1,12 @@
+spring:
+  application:
+    name: kitchen-api
+
+  datasource:
+    url: jdbc:postgresql://localhost:5432/pdv_restaurante
+    username: postgres
+    password: otavio01
+
+  jpa:
+    hibernate:
+      ddl-auto: update
