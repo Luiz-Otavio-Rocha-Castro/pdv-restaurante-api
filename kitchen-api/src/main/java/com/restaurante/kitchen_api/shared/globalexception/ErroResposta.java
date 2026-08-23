@@ -1,4 +1,4 @@
-package com.restaurante.kitchen_api.shared.globalException;
+package com.restaurante.kitchen_api.shared.globalexception;
 
 import java.time.LocalDateTime;
 
