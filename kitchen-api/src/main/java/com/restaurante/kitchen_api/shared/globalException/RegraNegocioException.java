@@ -1,0 +1,21 @@
+package com.restaurante.kitchen_api.shared.globalException;
+
+import org.springframework.http.HttpStatus;
+
+import lombok.Getter;
+
+@Getter
+public class RegraNegocioException extends RuntimeException {
+
+    private final HttpStatus status;
+
+    public RegraNegocioException(String mensagem){
+        this(mensagem, HttpStatus.BAD_REQUEST);
+    }
+
+    public RegraNegocioException(String mensagem, HttpStatus status) {
+        super(mensagem);
+        this.status = status;
+    }
+    
+}
