@@ -4,20 +4,18 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 import com.restaurante.kitchen_api.modules.pedido.Pedido;
-import com.restaurante.kitchen_api.modules.pedido.enums.StatusPedido;
 import com.restaurante.kitchen_api.modules.pedido.enums.TipoPedido;
+
+import jakarta.validation.constraints.NotNull;
 
 public final class PedidoDtos {
 
-    public record Request(
+    public record CreateRequest(
             Long idMesa,
-            Long idUsuario,
+            @NotNull Long idUsuario,
             Long idCliente,
-            TipoPedido tipoPedido,
-            StatusPedido status,
-            String motivoCancelamento,
+            @NotNull TipoPedido tipoPedido,
             Integer quantidadePessoas,
-            BigDecimal valorTotal,
             BigDecimal taxaServico,
             BigDecimal taxaEntrega,
             BigDecimal desconto,
@@ -26,13 +24,31 @@ public final class PedidoDtos {
             String referenciaEntrega
     ) {}
 
+    public record UpdateRequest(
+            Long idMesa,
+            Long idUsuario,
+            Long idCliente,
+            TipoPedido tipoPedido,
+            Integer quantidadePessoas,
+            BigDecimal taxaServico,
+            BigDecimal taxaEntrega,
+            BigDecimal desconto,
+            String enderecoEntrega,
+            String bairroEntrega,
+            String referenciaEntrega
+    ) {}
+
+    public record CancelRequest(
+            @NotNull String motivoCancelamento
+    ) {}
+
     public record Response(
             Long id,
             Long idMesa,
             Long idUsuario,
             Long idCliente,
             TipoPedido tipoPedido,
-            StatusPedido status,
+            String status,
             String motivoCancelamento,
             LocalDateTime dataCriacao,
             Integer quantidadePessoas,
@@ -51,7 +67,7 @@ public final class PedidoDtos {
                     pedido.getUsuario() != null ? pedido.getUsuario().getId() : null,
                     pedido.getCliente() != null ? pedido.getCliente().getId() : null,
                     pedido.getTipoPedido(),
-                    pedido.getStatus(),
+                    pedido.getStatus() != null ? pedido.getStatus().name() : null,
                     pedido.getMotivoCancelamento(),
                     pedido.getDataCriacao(),
                     pedido.getQuantidadePessoas(),

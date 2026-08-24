@@ -59,10 +59,11 @@ public class Pedido {
     private Cliente cliente;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "tipo_pedido")
+    @Column(name = "tipo_pedido", nullable = false)
     private TipoPedido tipoPedido;
 
     @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
     private StatusPedido status;
 
     @Column(name = "motivo_cancelamento")
@@ -73,9 +74,9 @@ public class Pedido {
     private LocalDateTime dataCriacao;
 
     @Column(name = "quantidade_pessoas")
-    private Integer quantidadePessoas;
+    private int quantidadePessoas;
 
-    @Column(name = "valor_total", precision = 10, scale = 2)
+    @Column(name = "valor_total", precision = 10, scale = 2, nullable = false)
     private BigDecimal valorTotal;
 
     @Column(name = "taxa_servico", precision = 10, scale = 2)
