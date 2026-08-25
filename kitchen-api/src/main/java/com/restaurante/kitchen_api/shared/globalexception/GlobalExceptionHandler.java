@@ -8,8 +8,20 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.server.ResponseStatusException;
 
+import jakarta.persistence.EntityNotFoundException;
+
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+    @ExceptionHandler(EntityNotFoundException.class)
+    public ResponseEntity<ErroResposta> handleEntityNotFound(EntityNotFoundException exception) {
+        ErroResposta erro = new ErroResposta(
+            LocalDateTime.now(),
+            HttpStatus.NOT_FOUND.value(),
+            exception.getMessage()
+        );
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(erro);
+    }
 
     @ExceptionHandler(RegraNegocioException.class)
     public ResponseEntity<ErroResposta> handleRegraNegocio(RegraNegocioException exception) {
