@@ -23,31 +23,31 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class UsuarioController {
 
-    private final UsuarioService usuarioService;
+    // private final UsuarioService usuarioService;
 
-    @GetMapping
-    public List<Response> listarTodos() {
-        return usuarioService.listarTodos();
-    }
+    // @GetMapping
+    // public List<Response> listarTodos() {
+    //     return usuarioService.listarTodos();
+    // }
 
-    @GetMapping("/{id}")
-    public Response listarUsuario(@PathVariable Long id) {
-        return usuarioService.listarUsuario(id);
-    }
+    // @GetMapping("/{id}")
+    // public Response listarUsuario(@PathVariable Long id) {
+    //     return usuarioService.listarUsuario(id);
+    // }
 
-    @PostMapping
-    @ResponseStatus(HttpStatus.CREATED)
-    public Response adicionarUsuario(@RequestBody Request request) {
-        return usuarioService.adicionarUsuario(request);
-    }
+    // @PostMapping
+    // @ResponseStatus(HttpStatus.CREATED)
+    // public Response adicionarUsuario(@RequestBody Request request) {
+    //     return usuarioService.adicionarUsuario(request);
+    // }
 
-    @PutMapping("/{id}")
-    public Response editarUsuario(@RequestBody Request request, @PathVariable Long id) {
-        return usuarioService.editarUsuario(request, id);
-    }
+    // @PutMapping("/{id}")
+    // public Response editarUsuario(@RequestBody Request request, @PathVariable Long id) {
+    //     return usuarioService.editarUsuario(request, id);
+    // }
 
-    @DeleteMapping("/{id}")
-    public String deletarUsuario(@PathVariable Long id) {
-        return usuarioService.deletarUsuario(id);
-    }
+    // @DeleteMapping("/{id}")
+    // public String deletarUsuario(@PathVariable Long id) {
+    //     return usuarioService.deletarUsuario(id);
+    // }
 }

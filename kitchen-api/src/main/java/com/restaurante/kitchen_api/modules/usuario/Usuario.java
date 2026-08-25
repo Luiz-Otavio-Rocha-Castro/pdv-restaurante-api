@@ -2,7 +2,7 @@ package com.restaurante.kitchen_api.modules.usuario;
 
 import org.hibernate.annotations.TenantId;
 
-import com.restaurante.kitchen_api.modules.usuario.enums.PerfilUsuario;
+import com.restaurante.kitchen_api.modules.usuario.enums.UserRole;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -12,6 +12,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -38,10 +39,13 @@ public class Usuario {
     @Column(unique = true, nullable = false)
     private String login;
 
+    @NotNull
     private String password;
 
+    @NotNull
     private String nome;
 
     @Enumerated(EnumType.STRING)
-    private PerfilUsuario perfil;
+    @NotNull
+    private UserRole role;
 }
