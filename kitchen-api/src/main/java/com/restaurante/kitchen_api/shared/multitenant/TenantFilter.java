@@ -5,6 +5,8 @@ import java.io.IOException;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
+import com.restaurante.kitchen_api.shared.globalexception.RegraNegocioException;
+
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -24,6 +26,7 @@ public class TenantFilter extends OncePerRequestFilter{
             try {
                 TenantContext.setCurrentTenant(Long.valueOf(empresaIdHeader));
             } catch (NumberFormatException e) {
+                throw new RegraNegocioException("ID da empresa Invalido");
             }
         }
 
