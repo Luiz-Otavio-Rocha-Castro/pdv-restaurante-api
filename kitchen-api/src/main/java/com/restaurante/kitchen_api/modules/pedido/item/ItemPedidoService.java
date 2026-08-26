@@ -4,12 +4,14 @@ import java.util.List;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import com.restaurante.kitchen_api.modules.pedido.PedidoRepository;
 import com.restaurante.kitchen_api.modules.pedido.item.enums.StatusItemPedido;
-import com.restaurante.kitchen_api.modules.pedido.item.dto.ItemPedidoDtos.Request;
+import com.restaurante.kitchen_api.modules.pedido.item.dto.ItemPedidoDtos.CreateRequest;
 import com.restaurante.kitchen_api.modules.pedido.item.dto.ItemPedidoDtos.Response;
+import com.restaurante.kitchen_api.modules.pedido.item.dto.ItemPedidoDtos.UpdateRequest;
 import com.restaurante.kitchen_api.modules.produto.ProdutoRepository;
 
 import lombok.RequiredArgsConstructor;
@@ -46,19 +48,20 @@ public class ItemPedidoService {
                 .toList();
     }
 
-    public Response adicionarItemPedido(Request request) {
+    @Transactional
+    public Response adicionarItemPedido(CreateRequest request) {
         ItemPedido item = new ItemPedido();
-        item.setPedido(request.idPedido() != null ? pedidoRepository.getReferenceById(request.idPedido()) : null);
+        item.setPedido(pedidoRepository.getReferenceById(request.idPedido()));
         item.setProduto(request.idProduto() != null ? produtoRepository.getReferenceById(request.idProduto()) : null);
         item.setItemPai(request.idItemPai() != null ? itemPedidoRepository.getReferenceById(request.idItemPai()) : null);
         item.setQuantidade(request.quantidade());
         item.setValor(request.valor());
-        item.setStatus(request.status());
         item.setObservacao(request.observacao());
         return Response.from(itemPedidoRepository.save(item));
     }
 
-    public Response editarItemPedido(Request request, Long id) {
+    @Transactional
+    public Response editarItemPedido(UpdateRequest request, Long id) {
         ItemPedido item = itemPedidoRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Item do pedido não existente"));
 
@@ -71,12 +74,5 @@ public class ItemPedidoService {
         if (request.idItemPai() != null) item.setItemPai(itemPedidoRepository.getReferenceById(request.idItemPai()));
 
         return Response.from(itemPedidoRepository.save(item));
-    }
-
-    public String deletarItemPedido(Long id) {
-        ItemPedido item = itemPedidoRepository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Item do pedido não existente"));
-        itemPedidoRepository.delete(item);
-        return "Item do pedido deletado com sucesso";
     }
 }

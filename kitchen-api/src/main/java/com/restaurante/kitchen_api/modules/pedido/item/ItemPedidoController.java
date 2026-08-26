@@ -3,7 +3,6 @@ package com.restaurante.kitchen_api.modules.pedido.item;
 import java.util.List;
 
 import org.springframework.http.HttpStatus;
-import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -15,9 +14,11 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.restaurante.kitchen_api.modules.pedido.item.enums.StatusItemPedido;
-import com.restaurante.kitchen_api.modules.pedido.item.dto.ItemPedidoDtos.Request;
+import com.restaurante.kitchen_api.modules.pedido.item.dto.ItemPedidoDtos.CreateRequest;
 import com.restaurante.kitchen_api.modules.pedido.item.dto.ItemPedidoDtos.Response;
+import com.restaurante.kitchen_api.modules.pedido.item.dto.ItemPedidoDtos.UpdateRequest;
 
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
 @RestController
@@ -49,17 +50,12 @@ public class ItemPedidoController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Response adicionarItemPedido(@RequestBody Request request) {
+    public Response adicionarItemPedido(@RequestBody @Valid CreateRequest request) {
         return itemPedidoService.adicionarItemPedido(request);
     }
 
     @PutMapping("/{id}")
-    public Response editarItemPedido(@RequestBody Request request, @PathVariable Long id) {
+    public Response editarItemPedido(@RequestBody @Valid UpdateRequest request, @PathVariable Long id) {
         return itemPedidoService.editarItemPedido(request, id);
-    }
-
-    @DeleteMapping("/{id}")
-    public String deletarItemPedido(@PathVariable Long id) {
-        return itemPedidoService.deletarItemPedido(id);
     }
 }

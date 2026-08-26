@@ -5,9 +5,20 @@ import java.math.BigDecimal;
 import com.restaurante.kitchen_api.modules.pedido.item.ItemPedido;
 import com.restaurante.kitchen_api.modules.pedido.item.enums.StatusItemPedido;
 
+import jakarta.validation.constraints.NotNull;
+
 public final class ItemPedidoDtos {
 
-    public record Request(
+    public record CreateRequest(
+            @NotNull Long idPedido,
+            Long idProduto,
+            Long idItemPai,
+            BigDecimal quantidade,
+            BigDecimal valor,
+            String observacao
+    ) {}
+
+    public record UpdateRequest(
             Long idPedido,
             Long idProduto,
             Long idItemPai,
