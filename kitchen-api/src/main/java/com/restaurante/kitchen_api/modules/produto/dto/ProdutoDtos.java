@@ -4,11 +4,14 @@ import java.math.BigDecimal;
 
 import com.restaurante.kitchen_api.modules.produto.Produto;
 
+import jakarta.validation.constraints.NotNull;
+
 public final class ProdutoDtos {
 
     public record Request(
             String nome,
             BigDecimal custo,
+            @NotNull BigDecimal preco,
             String categoria,
             Long idEmpresa
     ) {}
@@ -17,6 +20,7 @@ public final class ProdutoDtos {
             Long id,
             String nome,
             BigDecimal custo,
+            BigDecimal preco,
             String categoria,
             Long idEmpresa
     ) {
@@ -25,6 +29,7 @@ public final class ProdutoDtos {
                     produto.getId(),
                     produto.getNome(),
                     produto.getCusto(),
+                    produto.getPreco(),
                     produto.getCategoria(),
                     produto.getIdEmpresa()
             );

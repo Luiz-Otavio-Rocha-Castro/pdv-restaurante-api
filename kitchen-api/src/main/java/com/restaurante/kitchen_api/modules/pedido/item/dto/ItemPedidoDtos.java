@@ -11,19 +11,16 @@ public final class ItemPedidoDtos {
 
     public record CreateRequest(
             @NotNull Long idPedido,
-            Long idProduto,
+            @NotNull Long idProduto,
+            @NotNull BigDecimal quantidade,
             Long idItemPai,
-            BigDecimal quantidade,
-            BigDecimal valor,
             String observacao
     ) {}
 
     public record UpdateRequest(
-            Long idPedido,
             Long idProduto,
             Long idItemPai,
             BigDecimal quantidade,
-            BigDecimal valor,
             StatusItemPedido status,
             String observacao
     ) {}

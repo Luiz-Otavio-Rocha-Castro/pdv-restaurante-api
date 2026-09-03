@@ -1,6 +1,7 @@
 package com.restaurante.kitchen_api.modules.pedido;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.List;
 import java.util.Optional;
 
@@ -22,6 +23,8 @@ import com.restaurante.kitchen_api.modules.pedido.dto.PedidoDtos.StatusPedidoReq
 import com.restaurante.kitchen_api.modules.pedido.dto.PedidoDtos.UpdateRequest;
 import com.restaurante.kitchen_api.modules.pedido.enums.StatusPedido;
 import com.restaurante.kitchen_api.modules.pedido.enums.TipoPedido;
+import com.restaurante.kitchen_api.modules.pedido.item.ItemPedido;
+import com.restaurante.kitchen_api.modules.pedido.item.ItemPedidoRepository;
 import com.restaurante.kitchen_api.modules.pedido.pagamento.PagamentoRepository;
 import com.restaurante.kitchen_api.modules.usuario.UsuarioRepository;
 import com.restaurante.kitchen_api.shared.globalexception.RegraNegocioException;
@@ -37,6 +40,7 @@ public class PedidoService {
     private final UsuarioRepository usuarioRepository;
     private final ClienteRepository clienteRepository;
     private final PagamentoRepository pagamentoRepository;
+    private final ItemPedidoRepository itemPedidoRepository;
 
     public Page<Response> listarTodos(Pageable pageable) {
         return pedidoRepository.findAll(pageable).map(Response::from);
@@ -62,16 +66,12 @@ public class PedidoService {
         pedido.setMesa(mesaRepository.getReferenceById(request.idMesa()));
         pedido.setUsuario(usuarioRepository.getReferenceById(request.idUsuario()));
         pedido.setCliente(cliente);
-        pedido.setTipoPedido(request.tipoPedido());
+        pedido.setTipoPedido(TipoPedido.SALAO);
         pedido.setStatus(StatusPedido.PENDENTE);
         pedido.setQuantidadePessoas(request.quantidadePessoas());
         pedido.setValorTotal(BigDecimal.ZERO);
         pedido.setTaxaServico(request.taxaServico());
-        pedido.setTaxaEntrega(request.taxaEntrega());
         pedido.setDesconto(request.desconto());
-        pedido.setEnderecoEntrega(request.enderecoEntrega());
-        pedido.setBairroEntrega(request.bairroEntrega());
-        pedido.setReferenciaEntrega(request.referenciaEntrega());
 
         return Response.from(pedidoRepository.save(pedido));
     }
@@ -86,6 +86,8 @@ public class PedidoService {
         pedido.setValorTotal(BigDecimal.ZERO);
         pedido.setTaxaEntrega(request.taxaEntrega());
         pedido.setDesconto(request.desconto());
+        pedido.setEnderecoEntrega(request.enderecoEntrega());
+        pedido.setBairroEntrega(request.bairroEntrega());
         pedido.setReferenciaEntrega(request.referenciaEntrega());
 
         return Response.from(pedidoRepository.save(pedido));
@@ -125,6 +127,8 @@ public class PedidoService {
         if (request.idMesa() != null) pedido.setMesa(mesaRepository.getReferenceById(request.idMesa()));
         if (request.idUsuario() != null) pedido.setUsuario(usuarioRepository.getReferenceById(request.idUsuario()));
         if (request.idCliente() != null) pedido.setCliente(clienteRepository.getReferenceById(request.idCliente()));
+
+        recalcularValorTotal(pedido);
 
         return Response.from(pedidoRepository.save(pedido));
     }
@@ -171,5 +175,23 @@ public class PedidoService {
         pedido.setMotivoCancelamento(request.motivoCancelamento());
 
         return Response.from(pedidoRepository.save(pedido));
+    }
+
+    @Transactional
+    public void recalcularValorTotal(Pedido pedido) {
+        List<ItemPedido> itens = itemPedidoRepository.findByPedidoId(pedido.getId());
+
+        BigDecimal somaItens = itens.stream()
+                .map(item -> item.getQuantidade().multiply(item.getProduto().getPreco()).setScale(2, RoundingMode.HALF_UP))
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+        BigDecimal taxaServico = pedido.getTaxaServico() != null ? pedido.getTaxaServico() : BigDecimal.ZERO;
+        BigDecimal taxaEntrega = pedido.getTaxaEntrega() != null ? pedido.getTaxaEntrega() : BigDecimal.ZERO;
+        BigDecimal desconto = pedido.getDesconto() != null ? pedido.getDesconto() : BigDecimal.ZERO;
+
+        BigDecimal valorTotal = somaItens.add(taxaServico).add(taxaEntrega).subtract(desconto)
+                .max(BigDecimal.ZERO);
+
+        pedido.setValorTotal(valorTotal);
     }
 }

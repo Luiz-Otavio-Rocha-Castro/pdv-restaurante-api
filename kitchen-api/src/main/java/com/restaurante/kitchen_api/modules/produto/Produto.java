@@ -38,5 +38,8 @@ public class Produto {
     @Column(precision = 10, scale = 2)
     private BigDecimal custo;
 
+    @Column(name = "preco", precision = 10, scale = 2, nullable = false)
+    private BigDecimal preco;
+
     private String categoria;
 }
